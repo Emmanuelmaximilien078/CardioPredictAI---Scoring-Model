@@ -7,6 +7,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+
+
 
 app = FastAPI(
     title="CardioPredict Engine - FastAPI Backend",
@@ -26,16 +29,48 @@ app.add_middleware(
 # ==============================================================================
 # CHARGEMENT DES FICHIERS .PKL
 # ==============================================================================
+# try:
+#     model = joblib.load("xgb_model.pkl")
+#     preprocessor = joblib.load("preprocessor_xgb.pkl")
+#     explainer = shap.TreeExplainer(model)
+#     print("✅ Modèle xgb_model.pkl et préprocesseur preprocessor_xgb.pkl chargés avec succès.")
+# except Exception as e:
+#     print(f"⚠️ Erreur lors du chargement des fichiers .pkl : {e}")
+#     model = None
+#     preprocessor = None
+#     explainer = None
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+def _resolve_artifact(filename: str) -> Path:
+    candidates = [
+        BASE_DIR / filename,
+        BASE_DIR.parent / filename,
+        BASE_DIR / "models" / filename,
+        BASE_DIR.parent / "models" / filename,
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return BASE_DIR / filename
+
+
 try:
-    model = joblib.load("xgb_model.pkl")
-    preprocessor = joblib.load("preprocessor_xgb.pkl")
+    model_path = _resolve_artifact("xgb_model.pkl")
+    preprocessor_path = _resolve_artifact("preprocessor_xgb.pkl")
+
+    model = joblib.load(model_path)
+    preprocessor = joblib.load(preprocessor_path)
     explainer = shap.TreeExplainer(model)
-    print("✅ Modèle xgb_model.pkl et préprocesseur preprocessor_xgb.pkl chargés avec succès.")
+    print(f"✅ Modèle ({model_path.name}) et préprocesseur ({preprocessor_path.name}) chargés avec succès.")
 except Exception as e:
     print(f"⚠️ Erreur lors du chargement des fichiers .pkl : {e}")
     model = None
     preprocessor = None
     explainer = None
+
+
 
 
 def generer_graphique_shap_patient(shap_val, feature_names, input_data_row, top_k=6) -> str:
