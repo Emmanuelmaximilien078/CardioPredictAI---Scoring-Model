@@ -4,8 +4,10 @@ import pandas as pd
 import base64
 from PIL import Image
 import io
+import os 
 
-API_URL = "http://127.0.0.1:8000"
+# API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 # Configuration de la page Streamlit
 st.set_page_config(
@@ -126,7 +128,7 @@ if uploaded_file is not None:
         
         with st.spinner("Exécution du pipeline de prédiction et génération des explications SHAP..."):
             try:
-                response = requests.post(f"{API_URL}/predict/csv", files=files)
+                response = requests.post(f"{API_URL}/predict/csv", files=files, timeout=60)
                 if response.status_code == 200:
                     st.session_state["api_results"] = response.json()
                     st.success("Analyse terminée avec succès !")
