@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+streamlit
+shap
+xgboost
+scikit-learn
+pandas
+numpy
+matplotlib
+requests
+pillow
+joblib
+python-multipart
